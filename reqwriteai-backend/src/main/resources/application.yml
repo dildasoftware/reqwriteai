@@ -1,0 +1,114 @@
+spring:
+  application:
+    name: ReqWriteAI Backend
+
+  # ===== VERİTABANI =====
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:reqwriteai}
+    username: ${DB_USERNAME:reqwriteai_user}
+    password: ${DB_PASSWORD:reqwriteai_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate  # Flyway yönetiyor, Hibernate sadece doğrular
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+
+  # ===== FLYWAY =====
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    out-of-order: false
+
+  # ===== REDIS =====
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  # ===== JACKSON =====
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    time-zone: Europe/Istanbul
+
+# ===== APP AYARLARI =====
+app:
+  jwt:
+    secret: ${JWT_SECRET:dGhpcylzQXZlcnlMb25nU2VjcmV0S2V5Rm9yUmVxV3JpdGVBSVBsYXRmb3JtMjAyNg==}
+    expiration-ms: ${JWT_EXPIRATION_MS:900000}           # 15 dakika
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}  # 7 gün
+
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    default-model: ${OLLAMA_DEFAULT_MODEL:llama3:8b-q4_0}
+    timeout-seconds: ${OLLAMA_TIMEOUT:120}
+
+  gemini:
+    api-key: ${GEMINI_API_KEY:your-gemini-api-key}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/models/}
+    timeout-seconds: ${GEMINI_TIMEOUT:60}
+
+  reports:
+    storage-path: ${REPORTS_PATH:./reports}
+
+# ===== SERVER =====
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,text/html
+    min-response-size: 1024
+
+# ===== SWAGGER/OPENAPI =====
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+    groups-order: DESC
+  info:
+    title: ReqWriteAI API
+    description: Enterprise AI-Powered Requirement & Writing Intelligence Platform API
+    version: 1.0.0
+
+# ===== ACTUATOR =====
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ===== LOGGING =====
+logging:
+  level:
+    com.reqwriteai: DEBUG
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/reqwriteai.log

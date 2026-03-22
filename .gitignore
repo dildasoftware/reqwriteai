@@ -1,0 +1,18 @@
+# IDE & Local configs
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project root specific
+build_output.txt
+.gemini/
